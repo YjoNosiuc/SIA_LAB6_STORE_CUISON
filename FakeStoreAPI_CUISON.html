@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even) {
+  background-color: #dddddd;
+}
+</style>
+
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</head>
+<body>
+
+<h2>
+  <img src="images/YC LOGO.jpg" width="150" style="vertical-align: middle; margin-right:0px;">
+  YC Product Dashboard
+</h2>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Image</th>
+      <th>Title</th>
+      <th>Price</th>
+      <th>Category</th>
+      <th>Rating</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="productTable"></tbody>
+</table>
+
+
+<div class="modal fade" id="exampleModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title">Product Details</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <img id="modalImage" width="150" class="mb-3">
+        <p><strong>Title:</strong> <span id="modalTitle"></span></p>
+        <p><strong>Price:</strong> $<span id="modalPrice"></span></p>
+        <p><strong>Description:</strong> <span id="modalDescription"></span></p>
+        <p><strong>Category:</strong> <span id="modalCategory"></span></p>
+        <p><strong>Rating:</strong> <span id="modalRating"></span></p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+</body>
+
+
+
+<script>
+fetch('https://fakestoreapi.com/products')
+  .then(res => res.json())
+  .then(products => {
+
+    const table = document.getElementById("productTable");
+
+    products.forEach((product, index) => {
+
+      const row = `
+        <tr>
+          <td>${product.id}</td>
+          <td><img src="${product.image}" width="50"></td>
+          <td>${product.title}</td>
+          <td>$${product.price}</td>
+          <td>${product.category}</td>
+          <td>${product.rating.rate} ⭐ (${product.rating.count})</td>
+          <td>
+            <button class="btn btn-primary viewBtn" data-index="${index}">
+              View
+            </button>
+          </td>
+        </tr>
+      `;
+
+      table.innerHTML += row;
+
+    });
+
+    // Add click event
+    document.querySelectorAll(".viewBtn").forEach(button => {
+      button.addEventListener("click", function() {
+
+        const product = products[this.dataset.index];
+
+        document.getElementById("modalImage").src = product.image;
+        document.getElementById("modalTitle").innerText = product.title;
+        document.getElementById("modalPrice").innerText = product.price;
+        document.getElementById("modalDescription").innerText = product.description;
+        document.getElementById("modalCategory").innerText = product.category;
+        document.getElementById("modalRating").innerText =
+          product.rating.rate + " (" + product.rating.count + ")";
+
+        $('#exampleModal').modal('show');
+
+      });
+    });
+
+  });
+</script>
+</html>
+
